@@ -1,0 +1,11 @@
+{
+  "AphrodelPolicyModule": ["0x3f496403eda144bc6506cbf95c763f2cc6fe577a"],
+  "AphrodelAttestor": ["0x96fa1422b5f03ca038b71a4320a8f821f00af97d"],
+  "AphrodelLens": ["0xe76aec51f2e5f8a9919d7b2bd11fdb2aba71f752"],
+  "AphrodelTreasury": ["0x809a953a20332375661b0fd9afdeb2de200a899e"],
+  "AphUnset": ["0x1608B5C6510E07daEC9602A05f79C3fFa924523d"],
+  "MerchantSplitterFactory": ["0x1b695dAf73e2102F491E4F00E5E4D77230Cfaf3d", "0xc2610c4BEDc910BB4724E7fB907b805f14b3d669"],
+  "MerchantSplitter": ["0xE07750cba905EA3426C317107fD2Fd03233746C7"],
+  "X402Permit2Proxy": ["0x13e8808574dEd21359F9587fFf5E0Aa0376E5Ce6"],
+  "DataProviderRegistry": ["0x79169053E1126882e40cebe79EAF39520A50fC99"]
+}

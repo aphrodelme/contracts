@@ -1,7 +1,8 @@
 # Aphrodel contracts
 
 The Solidity contracts behind [Aphrodel](https://aphrodel.me) on Robinhood Chain (chain ID 4663): capped, public
-spending authority for AI agents, signed payer checks for merchants, x402 payment addresses and the data provider list.
+spending authority for AI agents, signed payer checks for merchants, x402 payment addresses, the data provider list,
+the Achievement Board and the policy template market.
 
 Every contract in this repository is the source of a contract deployed on Robinhood Chain, and every deployed contract
 can be rebuilt from it byte for byte (see [Reproduce the deployment](#reproduce-the-deployment)).
@@ -20,6 +21,10 @@ can be rebuilt from it byte for byte (see [Reproduce the deployment](#reproduce-
 | `DataProviderRegistry` | [`0x79169053E1126882e40cebe79EAF39520A50fC99`](https://robinhoodchain.blockscout.com/address/0x79169053E1126882e40cebe79EAF39520A50fC99) | Open list of x402 data endpoints: endpoint, name, price per call and payment address |
 | `MerchantSplitterFactory` (data providers) | [`0xc2610c4BEDc910BB4724E7fB907b805f14b3d669`](https://robinhoodchain.blockscout.com/address/0xc2610c4BEDc910BB4724E7fB907b805f14b3d669) | Payment addresses for data providers; 1% fee |
 | `AphUnset` | [`0x1608B5C6510E07daEC9602A05f79C3fFa924523d`](https://robinhoodchain.blockscout.com/address/0x1608B5C6510E07daEC9602A05f79C3fFa924523d) | USDG-only pricing: no token price and no fee discount, so every fee is the plain USDG rate |
+| `RewardPool` | [`0x183c3688ef988Eb3d189eEb6206D0713600Fb9C5`](https://robinhoodchain.blockscout.com/address/0x183c3688ef988Eb3d189eEb6206D0713600Fb9C5) | Holds the USDG that achievements pay; what an achievement locks goes only to the wallets that complete it |
+| `AphAchievements` | [`0x67Cf2a78F714dDe5ec7184A71770883bd4F68A1c`](https://robinhoodchain.blockscout.com/address/0x67Cf2a78F714dDe5ec7184A71770883bd4F68A1c) | The Achievement Board: each achievement's reward, its verifier and its deadline, one payout per wallet and per agent |
+| `VerifiedAgentVerifier` | [`0x4F8324571128977f089E75be0b262BB394C25867`](https://robinhoodchain.blockscout.com/address/0x4F8324571128977f089E75be0b262BB394C25867) | "Verify your agent": the claiming wallet owns an ERC-8004 agent that `AphrodelAttestor` has verified |
+| `TemplateMarketUsdg` | [`0xD1Dc4d984a0A2E81E8FdF7C2420f00594615eea8`](https://robinhoodchain.blockscout.com/address/0xD1Dc4d984a0A2E81E8FdF7C2420f00594615eea8) | Policy templates for USDG: each listing stores the hash of its file; 80% of a sale to the creator, 20% to the treasury |
 
 The contracts call these existing deployments: USDG `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`, the ERC-8004 identity
 registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`, Permit2 `0x000000000022D473030F116dDEE9F6B43aC78BA3`, the
@@ -44,8 +49,8 @@ Needs [Foundry](https://book.getfoundry.sh).
 git clone --recurse-submodules https://github.com/Aphrodelme/contracts
 cd contracts
 forge build
-forge test                                   # 130 tests: unit, invariants, policy edges
-FOUNDRY_PROFILE=fork forge test              # 7 tests against Robinhood Chain: real USDG, Safe7579, ERC-8004
+forge test                                   # 160 tests: unit, invariants, policy edges, rewards, templates
+FOUNDRY_PROFILE=fork forge test              # 11 tests against Robinhood Chain: real USDG, Safe7579, ERC-8004, the live attestor and treasury
 ```
 
 ## Reproduce the deployment

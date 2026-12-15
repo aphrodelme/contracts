@@ -16,5 +16,9 @@
   "AphrodelTabs": ["0x95986CdED88C60875735375B31c4270b67d8721C"],
   "AphrodelSlhDsaVerifier": ["0xcCb1Aeda3349153f62e3Fc0B70748E72378D443d"],
   "AphrodelQuantumCanary": ["0x7b51f6e9CA836A1CCB36FcFc86B50824A99309D6"],
-  "AphrodelPqCosigner": ["0xAb39f581C125Cb1CD5dAf49288E33664FC511049"]
+  "AphrodelPqCosigner": ["0xAb39f581C125Cb1CD5dAf49288E33664FC511049"],
+  "AphrodelShield": ["0x414685B04C13a06Bb36dbec2010B4B7105EDbe4f"],
+  "HonkVerifier": ["0x79d61ee5d41cbd383e3a44713c857a02e099906e"],
+  "ZKTranscriptLib": ["0x99eaf4add37c0ee25cf9354781ae60b447a1e880"],
+  "RelationsLib": ["0x28c71ca24dede636d746e854e5229b060a50fb82"]
 }

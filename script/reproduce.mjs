@@ -49,15 +49,19 @@ async function codeAt(address) {
   return body.result.slice(2);
 }
 
-/** Zeroes the immutable slots (32 bytes each, at the offsets the compiler reports) in both hex strings. */
-function maskImmutables(a, b, refs) {
-  const x = Buffer.from(a, "hex");
+/**
+ * Zeroes, in both copies, what is set only at deployment: the immutable slots (32 bytes each, at the offsets the
+ * compiler reports), the addresses of linked libraries (20 bytes each, placeholders in the compiler's output), and a
+ * library's own address, which its runtime code pushes first (PUSH20, the guard against calls that are not delegate).
+ */
+function maskDeployTime(a, b, immutableRefs, linkRefs) {
+  const x = Buffer.from(a.replace(/__\$[0-9a-f]{34}\$__/g, "0".repeat(40)), "hex");
   const y = Buffer.from(b, "hex");
-  for (const spans of Object.values(refs ?? {})) {
-    for (const { start, length } of spans) {
-      x.fill(0, start, start + length);
-      if (y.length >= start + length) y.fill(0, start, start + length);
-    }
+  const spans = [...Object.values(immutableRefs ?? {}).flat(), ...Object.values(linkRefs ?? {}).flatMap((libs) => Object.values(libs).flat())];
+  if (x[0] === 0x73 && x.subarray(1, 21).every((v) => v === 0)) spans.push({ start: 1, length: 20 });
+  for (const { start, length } of spans) {
+    x.fill(0, start, start + length);
+    if (y.length >= start + length) y.fill(0, start, start + length);
   }
   return [x, y];
 }
@@ -73,7 +77,7 @@ for (const file of readdirSync(join(ROOT, "deployed")).filter((f) => f.endsWith(
   const input = {
     language: meta.language,
     sources,
-    settings: { ...settings, outputSelection: { [targetPath]: { [contract]: ["metadata", "evm.deployedBytecode.object", "evm.deployedBytecode.immutableReferences"] } } },
+    settings: { ...settings, outputSelection: { [targetPath]: { [contract]: ["metadata", "evm.deployedBytecode.object", "evm.deployedBytecode.immutableReferences", "evm.deployedBytecode.linkReferences"] } } },
   };
   const out = JSON.parse(execFileSync(solc, ["--standard-json"], { input: JSON.stringify(input), encoding: "utf8", maxBuffer: 1 << 28 }));
   const errors = (out.errors ?? []).filter((e) => e.severity === "error");
@@ -85,7 +89,7 @@ for (const file of readdirSync(join(ROOT, "deployed")).filter((f) => f.endsWith(
   if (!OFFLINE) {
     for (const address of DEPLOYMENTS[contract] ?? []) {
       const onChain = await codeAt(address);
-      const [x, y] = maskImmutables(built.evm.deployedBytecode.object, onChain, built.evm.deployedBytecode.immutableReferences);
+      const [x, y] = maskDeployTime(built.evm.deployedBytecode.object, onChain, built.evm.deployedBytecode.immutableReferences, built.evm.deployedBytecode.linkReferences);
       const same = x.length === y.length && x.equals(y);
       ok &&= same;
       lines.push(`    ${same ? "same code " : "OTHER CODE"}  ${address}  ${y.length} bytes`);

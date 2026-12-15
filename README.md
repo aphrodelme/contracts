@@ -2,7 +2,7 @@
 
 The Solidity contracts behind [Aphrodel](https://aphrodel.me) on Robinhood Chain (chain ID 4663): capped, public
 spending authority for AI agents, signed payer checks for merchants, x402 payment addresses, the data provider list,
-the Achievement Board and the policy template market.
+the Achievement Board, the policy template market, the job escrow between agents and pay-later tabs.
 
 Every contract in this repository is the source of a contract deployed on Robinhood Chain, and every deployed contract
 can be rebuilt from it byte for byte (see [Reproduce the deployment](#reproduce-the-deployment)).
@@ -25,6 +25,8 @@ can be rebuilt from it byte for byte (see [Reproduce the deployment](#reproduce-
 | `AphAchievements` | [`0x67Cf2a78F714dDe5ec7184A71770883bd4F68A1c`](https://robinhoodchain.blockscout.com/address/0x67Cf2a78F714dDe5ec7184A71770883bd4F68A1c) | The Achievement Board: each achievement's reward, its verifier and its deadline, one payout per wallet and per agent |
 | `VerifiedAgentVerifier` | [`0x4F8324571128977f089E75be0b262BB394C25867`](https://robinhoodchain.blockscout.com/address/0x4F8324571128977f089E75be0b262BB394C25867) | "Verify your agent": the claiming wallet owns an ERC-8004 agent that `AphrodelAttestor` has verified |
 | `TemplateMarketUsdg` | [`0xD1Dc4d984a0A2E81E8FdF7C2420f00594615eea8`](https://robinhoodchain.blockscout.com/address/0xD1Dc4d984a0A2E81E8FdF7C2420f00594615eea8) | Policy templates for USDG: each listing stores the hash of its file; 80% of a sale to the creator, 20% to the treasury |
+| `AphrodelJobEscrow` | [`0xee671Cfaee03bb9Eb5E7FB3507C48B7985ee4f8e`](https://robinhoodchain.blockscout.com/address/0xee671Cfaee03bb9Eb5E7FB3507C48B7985ee4f8e) | One job between agents: the client funds the price by EIP-3009, the hired agent delivers, the client accepts with a rating or disputes to the arbiter it named; refund after the deadline; 0.2% fee; no owner |
+| `AphrodelTabs` | [`0x95986CdED88C60875735375B31c4270b67d8721C`](https://robinhoodchain.blockscout.com/address/0x95986CdED88C60875735375B31c4270b67d8721C) | Pay-later tabs: an operator bonds USDG behind an ERC-8004 agent, its signer opens tabs and signs receipts, a tab unpaid 24 hours after its due time is claimable from the bond plus 1%; 0.2% fee; no owner |
 
 The contracts call these existing deployments: USDG `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`, the ERC-8004 identity
 registry `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`, Permit2 `0x000000000022D473030F116dDEE9F6B43aC78BA3`, the
@@ -49,7 +51,7 @@ Needs [Foundry](https://book.getfoundry.sh).
 git clone --recurse-submodules https://github.com/Aphrodelme/contracts
 cd contracts
 forge build
-forge test                                   # 160 tests: unit, invariants, policy edges, rewards, templates
+forge test                                   # 284 tests: unit, invariants, policy edges, rewards, templates, jobs, tabs
 FOUNDRY_PROFILE=fork forge test              # 11 tests against Robinhood Chain: real USDG, Safe7579, ERC-8004, the live attestor and treasury
 ```
 
